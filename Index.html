@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12351f">
+<meta name="description" content="Gerador DAT — Free Fire">
+<link rel="manifest" href="/Gerador-dat/manifest.json">
+<title>Gerador DAT — Free Fire</title>
+
+<style>
+:root{color-scheme:dark;--bg:#101214;--panel:#1a1e22;--line:#303840;--text:#f3f5f7;--muted:#aeb7c0;--accent:#39b86a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,Arial,sans-serif}
+main{max-width:760px;margin:32px auto;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+h1{font-size:24px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.5}
+.label{display:block;margin:20px 0 8px;font-weight:650}
+textarea,input{width:100%;background:#0d1012;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:13px;font:14px ui-monospace,monospace}
+textarea{min-height:260px;resize:vertical;white-space:pre;overflow:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;background:var(--accent);color:#07150c}
+button.secondary{background:#303840;color:var(--text)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{margin-top:14px;color:var(--muted);font-size:14px}
+.hint{font-size:13px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.ok{color:#75df9a}
+.install{display:none}
+</style>
+</head>
+
+<body>
+<main>
+<section class="card">
+<h1>🍀 Gerador DAT — Free Fire</h1>
+
+<p>Cole o conteúdo recebido do fornecedor. O arquivo será baixado com o nome fixo <b>guest100067.dat</b>. Confira o conteúdo antes de gerar.</p>
+
+<div class="row">
+<button id="install" class="install">Instalar aplicativo</button>
+</div>
+
+<label class="label" for="payload">Conteúdo do arquivo DAT</label>
+<textarea id="payload" spellcheck="false" placeholder="Cole aqui o conteúdo completo enviado pelo fornecedor..."></textarea>
+
+<div class="row">
+<button id="download">Baixar guest100067.dat</button>
+<button class="secondary" id="clear">Limpar</button>
+</div>
+
+<div class="status" id="count">0 caracteres</div>
+
+<p class="hint">O conteúdo digitado é tratado como texto UTF-8 e não é enviado a nenhum servidor por esta página. Não altere espaços, quebras de linha ou caracteres especiais. A codificação/formato final deve ser validada com um arquivo legítimo de referência do fornecedor.</p>
+
+<hr>
+
+<h2 style="font-size:19px">Mensagem de entrega</h2>
+
+<label class="label" for="link">Link do arquivo no MediaFire</label>
+<input id="link" type="url" placeholder="Cole aqui o link de compartilhamento">
+
+<div class="row">
+<button id="make">Preparar mensagem</button>
+<button class="secondary" id="copy">Copiar mensagem</button>
+</div>
+
+<label class="label" for="message">Mensagem pronta para GGMAX</label>
+
+<textarea id="message" style="min-height:150px" readonly>🎮 SEU PEDIDO ESTÁ PRONTO!
+
+📦 Arquivo da conta:
+[LINK DO MEDIAFIRE]
+
+📹 Tutorial de instalação:
+https://youtu.be/pliWFUWV09Q?is=H-yUglbHCSZ9lrXa
+
+Siga o tutorial com atenção para realizar o procedimento.
+
+Obrigado pela compra e boas partidas! 🍀</textarea>
+
+<div class="status" id="status" aria-live="polite"></div>
+</section>
+</main>
+
+<script>
+const payload=document.getElementById('payload');
+const count=document.getElementById('count');
+const status=document.getElementById('status');
+const link=document.getElementById('link');
+const message=document.getElementById('message');
+
+payload.addEventListener('input',()=>{
+ count.textContent=payload.value.length.toLocaleString('pt-BR')+' caracteres';
+ status.textContent='';
+});
+
+document.getElementById('download').addEventListener('click',()=>{
+ const value=payload.value;
+ if(!value.length){
+  status.textContent='Cole o conteúdo antes de gerar o arquivo.';
+  return;
+ }
+ const blob=new Blob([value],{type:'application/octet-stream;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='guest100067.dat';
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ status.innerHTML='<span class="ok">Arquivo gerado para download: guest100067.dat</span>';
+});
+
+document.getElementById('clear').addEventListener('click',()=>{
+ payload.value='';
+ count.textContent='0 caracteres';
+ status.textContent='Campo limpo.';
+});
+
+document.getElementById('make').addEventListener('click',()=>{
+ const u=link.value.trim();
+ if(!u){
+  status.textContent='Cole o link do MediaFire primeiro.';
+  return;
+ }
+ message.value=`🎮 SEU PEDIDO ESTÁ PRONTO!\n\n📦 Arquivo da conta:\n${u}\n\n📹 Tutorial de instalação:\nhttps://youtu.be/pliWFUWV09Q?is=H-yUglbHCSZ9lrXa\n\nSiga o tutorial com atenção para realizar o procedimento.\n\nObrigado pela compra e boas partidas! 🍀`;
+ status.textContent='Mensagem preparada. Revise antes de enviar pela GGMAX.';
+});
+
+document.getElementById('copy').addEventListener('click',async()=>{
+ try{
+  await navigator.clipboard.writeText(message.value);
+  status.textContent='Mensagem copiada.';
+ }catch(e){
+  message.focus();
+  message.select();
+  status.textContent='Selecione e copie a mensagem manualmente.';
+ }
+});
+
+let installPrompt;
+
+window.addEventListener('beforeinstallprompt',(event)=>{
+ event.preventDefault();
+ installPrompt=event;
+ document.getElementById('install').style.display='inline-block';
+});
+
+document.getElementById('install').addEventListener('click',async()=>{
+ if(!installPrompt)return;
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installPrompt=null;
+ document.getElementById('install').style.display='none';
+});
+
+window.addEventListener('appinstalled',()=>{
+ status.textContent='Aplicativo instalado com sucesso!';
+});
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('/Gerador-dat/service-worker.js')
+   .catch(error=>console.error('Erro ao registrar Service Worker:',error));
+ });
+}
+</script>
+
+</body>
+</html>
